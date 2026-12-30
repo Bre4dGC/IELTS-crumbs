@@ -2,6 +2,27 @@
 
 A calm, minimalist personal workspace for IELTS Academic preparation — styled after a warm paper notebook with both **Paper** (light) and **Warm Dark** themes. Available as a web app, an installable **PWA** (iOS & Android), and a native **Android APK** built with Capacitor.
 
+## Mobile Preview
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/card-1-dashboard.png" alt="Dashboard — Daily study rhythm" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/card-2-writing.png" alt="Writing Studio — Charts, prompts, and quiet focus" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/showcase/card-3-reading.png" alt="Reading Split-View — Highlight text, read with clarity" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/showcase/card-4-ai-chat.png" alt="Warm Dark AI Tutor — Ask grammar, even past midnight" width="100%" />
+    </td>
+  </tr>
+</table>
+
 ## Features
 
 - **Dashboard & Exam Countdown** — Live summary stats from local data (essays written, words learned, mock exams taken, rolling Overall Band average of the last 3 tests), editable Weekly Focus notes, interactive day-by-day countdown grid to your exam date, Mock Score history with automatic IELTS rounding, and one-click JSON backup & restore.
