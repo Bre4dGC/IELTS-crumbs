@@ -1,0 +1,83 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Capacitor Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web assets
+        env:
+          VITE_BASE_PATH: '/'
+          VITE_AI_API_KEY: ${{ secrets.VITE_AI_API_KEY }}
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Stage APK artifact
+        run: |
+          mkdir -p release
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/ielts-crumbs-android.apk
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            cp android/app/build/outputs/apk/debug/app-debug.apk "release/ielts-crumbs-${GITHUB_REF_NAME}-android.apk"
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ielts-crumbs-android-apk
+          path: release/*.apk
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: IELTS Crumbs ${{ github.ref_name }}
+          body: |
+            ## IELTS Crumbs ${{ github.ref_name }}
+
+            ### Android Installation
+            1. Download **`ielts-crumbs-${{ github.ref_name }}-android.apk`** below onto your Android device.
+            2. Open the downloaded file and allow **Install unknown apps** if prompted.
+            3. Launch **IELTS Crumbs** — all study data is stored locally on your device.
+            4. To enable AI grading, topic generation, vocabulary cards, and Tutor Chat, open **AI settings** (sliders icon in the top bar) and enter your OpenAI-compatible API key.
+
+            ### iOS / Web PWA
+            Open the GitHub Pages site (`https://bre4dgc.github.io/IELTS-crumbs/`) and tap **Share → Add to Home Screen**.
+          files: release/*.apk

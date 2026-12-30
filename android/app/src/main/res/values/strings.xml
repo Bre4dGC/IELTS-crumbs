@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">IELTS Crumbs</string>
+    <string name="title_activity_main">IELTS Crumbs</string>
+    <string name="package_name">com.ieltscrumbs.app</string>
+    <string name="custom_url_scheme">com.ieltscrumbs.app</string>
+</resources>
