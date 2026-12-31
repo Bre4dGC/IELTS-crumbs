@@ -95,7 +95,7 @@ export function AiSettingsModal({ isOpen, onClose }: AiSettingsModalProps) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-black/40 backdrop-blur-[1px] transition-opacity duration-150"
+        className="animate-modal-backdrop fixed inset-0 bg-black/40 backdrop-blur-[1px]"
         aria-hidden="true"
       />
 
@@ -103,7 +103,7 @@ export function AiSettingsModal({ isOpen, onClose }: AiSettingsModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="ai-settings-title"
-        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white"
+        className="animate-modal-panel relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white"
       >
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <h2

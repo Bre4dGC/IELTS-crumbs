@@ -241,12 +241,12 @@ export function FlashcardMode({
             aria-label="Flashcard session progress"
           >
             <div
-              className="h-full rounded-full bg-indigo-600 transition-[width] duration-200 ease-out"
+              className="h-full rounded-full bg-indigo-600 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
 
-          <Card key={currentCard.id} className="overflow-hidden">
+          <Card key={currentCard.id} className="animate-step-enter overflow-hidden">
             <button
               type="button"
               onClick={() => setIsRevealed((prev) => !prev)}
@@ -281,7 +281,7 @@ export function FlashcardMode({
                 aria-hidden={!isRevealed}
               >
                 <div className="overflow-hidden">
-                  <div className="space-y-3 border-t border-slate-100 pt-5">
+                  <div className="animate-reveal space-y-3 border-t border-slate-100 pt-5">
                     <p className="text-base font-medium leading-relaxed text-slate-800">
                       {currentCard.definition}
                     </p>

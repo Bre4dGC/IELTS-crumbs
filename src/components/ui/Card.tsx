@@ -5,7 +5,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        'rounded-2xl border border-slate-200 bg-white',
+        'rounded-2xl border border-slate-200 bg-white transition-[border-color,background-color] duration-200 ease-out',
         className,
       )}
       {...props}

@@ -8,7 +8,6 @@ import {
 import {
   Check,
   Copy,
-  Loader2,
   Send,
   Trash2,
 } from 'lucide-react';
@@ -193,13 +192,13 @@ export function ChatPage() {
           ) : (
             messages.map((message) =>
               message.role === 'user' ? (
-                <div key={message.id} className="flex justify-end">
+                <div key={message.id} className="animate-reveal flex justify-end">
                   <div className="max-w-[85%] rounded-2xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-wrap text-slate-900 sm:max-w-[72%]">
                     {message.content}
                   </div>
                 </div>
               ) : (
-                <div key={message.id} className="space-y-2">
+                <div key={message.id} className="animate-reveal space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[13px] font-medium text-slate-500">
                       IELTS Tutor
@@ -232,9 +231,26 @@ export function ChatPage() {
           )}
 
           {isSending && (
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-[13px] text-slate-600">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              Thinking...
+            <div
+              className="animate-reveal inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-[13px] text-slate-600"
+              role="status"
+              aria-label="IELTS Tutor is thinking"
+            >
+              <span className="inline-flex items-center gap-1" aria-hidden="true">
+                <span
+                  className="animate-typing-dot h-1.5 w-1.5 rounded-full bg-slate-500"
+                  style={{ animationDelay: '0ms' }}
+                />
+                <span
+                  className="animate-typing-dot h-1.5 w-1.5 rounded-full bg-slate-500"
+                  style={{ animationDelay: '160ms' }}
+                />
+                <span
+                  className="animate-typing-dot h-1.5 w-1.5 rounded-full bg-slate-500"
+                  style={{ animationDelay: '320ms' }}
+                />
+              </span>
+              Thinking
             </div>
           )}
 
