@@ -5,6 +5,10 @@ import type {
   EssayImprovement,
   EssayTaskType,
   GeneratedVocabItem,
+  ListeningPart,
+  ListeningPracticeItem,
+  ListeningQuestion,
+  ListeningTranscriptLine,
   ReadingQuestion,
   SpeakingFollowUp,
   Task1VisualData,
@@ -12,6 +16,7 @@ import type {
   WritingPromptCategory,
 } from '../types';
 import { roundIeltsBand } from '../features/dashboard/dashboardUtils';
+import { buildAiProfileContext } from '../hooks/useUserProfile';
 
 export const AI_CONFIG_STORAGE_KEY = 'ielts_ai_config';
 export const DEV_PROXY_API_URL = '/api/freeai/api/v1/chat/completions';
@@ -572,7 +577,8 @@ export async function generateVocabAndCollocations(
       {
         role: 'system',
         content:
-          'You are an IELTS Band 8.5 vocabulary tutor. Respond with strictly valid JSON only (no markdown, no explanation). Return a JSON array of 5 objects with keys: "term" (string), "collocations" (array of 3 natural academic collocations), "definition" (concise academic English definition), "example" (one natural Band 7.5+ IELTS sentence), and "tag" (one of: "Environment", "Education", "Technology", "Health", "Grammar", "Other").',
+          'You are an IELTS Band 8.5 vocabulary tutor. Respond with strictly valid JSON only (no markdown, no explanation). Return a JSON array of 5 objects with keys: "term" (string), "collocations" (array of 3 natural academic collocations), "definition" (concise academic English definition), "example" (one natural Band 7.5+ IELTS sentence), and "tag" (one of: "Environment", "Education", "Technology", "Health", "Grammar", "Other").' +
+          buildAiProfileContext(),
       },
       {
         role: 'user',
@@ -760,7 +766,7 @@ export async function evaluateEssay(
     { "original": "exact weak sentence from essay", "improved": "stronger Band 7.5+ rewrite", "reason": "brief explanation" }
   ]
 }
-Include 3 to 4 concrete sentence improvements. Band scores must be numbers from 0 to 9 in 0.5 steps.`,
+Include 3 to 4 concrete sentence improvements. Band scores must be numbers from 0 to 9 in 0.5 steps.${buildAiProfileContext()}`,
       },
       {
         role: 'user',
@@ -835,7 +841,8 @@ export async function generateSpeakingFollowUps(
       {
         role: 'system',
         content:
-          'You are an IELTS Speaking examiner. Respond ONLY with valid JSON (no markdown, no extra text). Return a JSON array of exactly 4 objects representing analytical IELTS Speaking Part 3 follow-up questions. Each object must have: "question" (string) and "keyPoints" (array of 2-3 short talking-point phrases for a Band 7.5+ answer).',
+          'You are an IELTS Speaking examiner. Respond ONLY with valid JSON (no markdown, no extra text). Return a JSON array of exactly 4 objects representing analytical IELTS Speaking Part 3 follow-up questions. Each object must have: "question" (string) and "keyPoints" (array of 2-3 short talking-point phrases for a Band 7.5+ answer).' +
+          buildAiProfileContext(),
       },
       {
         role: 'user',
@@ -901,7 +908,7 @@ export async function generateReadingQuestions(
     [
       {
         role: 'system',
-        content: `You are an IELTS Reading test writer. ${schemaPrompt}`,
+        content: `You are an IELTS Reading test writer. ${schemaPrompt}${buildAiProfileContext()}`,
       },
       {
         role: 'user',
@@ -1002,7 +1009,7 @@ You may use "line", "bar", "table" ({ "type": "table", "title", "unit", "columns
     [
       {
         role: 'system',
-        content: systemContent,
+        content: systemContent + buildAiProfileContext(),
       },
       {
         role: 'user',
@@ -1063,7 +1070,7 @@ Rules:
   - \`inline phrase\` for exact collocations, idioms, or grammar patterns
   - > blockquotes for natural Band 8 example sentences
   - Markdown tables when comparing two words, tenses, or grammar structures
-  - bullet/numbered lists for steps or quick alternatives.`,
+  - bullet/numbered lists for steps or quick alternatives.${buildAiProfileContext()}`,
       },
       ...recent,
     ],
@@ -1071,4 +1078,105 @@ Rules:
   );
 
   return stripThinkAndFences(content);
+}
+
+export async function generateListeningPractice(
+  part: ListeningPart = 1,
+  topic?: string,
+): Promise<{ practice?: ListeningPracticeItem; rawText?: string }> {
+  const partStyle: Record<ListeningPart, string> = {
+    1: 'an everyday two-speaker dialogue (booking, enquiry, or registration with specific numbers, dates, or names)',
+    2: 'an everyday single-speaker monologue (tour, orientation, or local announcement)',
+    3: 'an academic discussion between two students or a student and tutor about a project',
+    4: 'an academic university lecture monologue on science, history, environment, or society',
+  };
+
+  const { content: raw } = await requestChatCompletion(
+    [
+      {
+        role: 'system',
+        content: `You are an IELTS Listening test writer. Generate a realistic IELTS Listening Part ${part} script (${partStyle[part]}) with 8 to 10 concise speaker lines and 5 exam-style questions (3 "blank" short-answer questions of 1–3 words, and 2 "mcq" A/B/C questions). Respond ONLY with valid JSON (no markdown, no extra text):
+{
+  "part": ${part},
+  "title": "Short realistic title",
+  "context": "One short sentence introducing the recording",
+  "category": "Everyday"|"Campus"|"Academic",
+  "transcript": [
+    { "speaker": "Speaker A", "text": "..." }
+  ],
+  "questions": [
+    { "type": "blank", "question": "Sentence with ____ gap", "answer": "exact word", "explanation": "short reason" },
+    { "type": "mcq", "question": "Question stem?", "options": ["A. ...", "B. ...", "C. ..."], "answer": "A", "explanation": "short reason" }
+  ]
+}${buildAiProfileContext()}`,
+      },
+      {
+        role: 'user',
+        content: topic?.trim()
+          ? `Create an IELTS Listening Part ${part} practice script about: "${topic.trim()}".`
+          : `Create a fresh IELTS Listening Part ${part} practice script on a realistic IELTS topic.`,
+      },
+    ],
+    0.65,
+  );
+
+  const parsed = parseAiJsonSafe<Record<string, unknown>>(raw);
+  if (!parsed.ok || !parsed.data || typeof parsed.data !== 'object') {
+    return { rawText: parsed.ok ? stripThinkAndFences(raw) : parsed.rawText };
+  }
+
+  const transcript: ListeningTranscriptLine[] = Array.isArray(parsed.data.transcript)
+    ? parsed.data.transcript
+        .filter((line): line is Record<string, unknown> => !!line && typeof line === 'object')
+        .map((line) => ({
+          speaker: String(line.speaker ?? 'Speaker').trim() || 'Speaker',
+          text: String(line.text ?? '').trim(),
+        }))
+        .filter((line) => line.text.length > 0)
+    : [];
+
+  const questions: ListeningQuestion[] = Array.isArray(parsed.data.questions)
+    ? parsed.data.questions
+        .filter((q): q is Record<string, unknown> => !!q && typeof q === 'object')
+        .map((q, idx) => {
+          const rawType = String(q.type ?? '').toLowerCase();
+          const type: ListeningQuestion['type'] =
+            rawType === 'mcq' || Array.isArray(q.options) ? 'mcq' : 'blank';
+          const options =
+            type === 'mcq' && Array.isArray(q.options)
+              ? q.options.map((o) => String(o).trim()).filter(Boolean).slice(0, 4)
+              : undefined;
+          return {
+            id: `ai-l-${Date.now()}-${idx}`,
+            type,
+            question: String(q.question ?? '').trim(),
+            ...(options && options.length > 0 ? { options } : {}),
+            answer: String(q.answer ?? '').trim(),
+            explanation: String(q.explanation ?? '').trim() || undefined,
+          };
+        })
+        .filter((q) => q.question.length > 0 && q.answer.length > 0)
+    : [];
+
+  if (transcript.length < 3 || questions.length === 0) {
+    return { rawText: stripThinkAndFences(raw) };
+  }
+
+  const parsedPart = Number(parsed.data.part);
+  const finalPart: ListeningPart =
+    parsedPart === 1 || parsedPart === 2 || parsedPart === 3 || parsedPart === 4
+      ? parsedPart
+      : part;
+
+  return {
+    practice: {
+      id: `ai-listening-${Date.now()}`,
+      part: finalPart,
+      title: String(parsed.data.title ?? `Listening Part ${finalPart}`).trim(),
+      context: String(parsed.data.context ?? 'AI-generated IELTS Listening practice.').trim(),
+      category: String(parsed.data.category ?? 'AI Practice').trim(),
+      transcript,
+      questions,
+    },
+  };
 }

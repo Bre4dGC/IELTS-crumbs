@@ -231,3 +231,49 @@ export interface AiConfig {
   apiKey: string;
   model: string;
 }
+
+export type EnglishLevel = 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+export type IeltsTestType = 'Academic' | 'General Training';
+export type IeltsSkill = 'Listening' | 'Reading' | 'Writing' | 'Speaking';
+export type AiExplanationLanguage = 'auto' | 'en' | 'ru';
+
+export interface UserProfile {
+  name: string;
+  testType: IeltsTestType;
+  currentLevel: EnglishLevel;
+  targetBand: number;
+  examDate: string;
+  weakSkills: IeltsSkill[];
+  aiLanguage: AiExplanationLanguage;
+  studyGoal: string;
+  onboardingCompleted: boolean;
+  updatedAt: string;
+}
+
+export type ListeningPart = 1 | 2 | 3 | 4;
+export type ListeningQuestionType = 'blank' | 'mcq';
+
+export interface ListeningQuestion {
+  id: string;
+  type: ListeningQuestionType;
+  question: string;
+  options?: string[];
+  answer: string;
+  acceptedAnswers?: string[];
+  explanation?: string;
+}
+
+export interface ListeningTranscriptLine {
+  speaker: string;
+  text: string;
+}
+
+export interface ListeningPracticeItem {
+  id: string;
+  part: ListeningPart;
+  title: string;
+  context: string;
+  category: string;
+  transcript: ListeningTranscriptLine[];
+  questions: ListeningQuestion[];
+}

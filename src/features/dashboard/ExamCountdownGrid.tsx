@@ -7,6 +7,7 @@ import {
   CardTitle,
 } from '../../components/ui/Card';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
+import { EXAM_DATE_SYNC_EVENT } from '../../hooks/useUserProfile';
 import { cn } from '../../lib/cn';
 import { getTodayDateInput } from './dashboardUtils';
 
@@ -66,6 +67,18 @@ export function ExamCountdownGrid() {
     todayKey,
   );
   const [gridView, setGridView] = useState<'next60' | 'full'>('next60');
+
+  useEffect(() => {
+    const handleExamDateSync = (event: Event) => {
+      const custom = event as CustomEvent<string>;
+      if (typeof custom.detail === 'string') {
+        setExamDate(custom.detail);
+      }
+    };
+    window.addEventListener(EXAM_DATE_SYNC_EVENT, handleExamDateSync);
+    return () =>
+      window.removeEventListener(EXAM_DATE_SYNC_EVENT, handleExamDateSync);
+  }, [setExamDate]);
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -276,7 +289,7 @@ export function ExamCountdownGrid() {
                   aria-label="Exam preparation progress"
                 >
                   <div
-                    className="h-full rounded-full bg-indigo-600 transition-[width] duration-300 ease-out"
+                    className="h-full rounded-full bg-indigo-600 transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                     style={{ width: `${countdown.progressPercent}%` }}
                   />
                 </div>
@@ -344,7 +357,7 @@ export function ExamCountdownGrid() {
                   title={cell.tooltip}
                   aria-label={cell.tooltip}
                   className={cn(
-                    'h-5 w-5 rounded-[3px] transition-colors duration-150',
+                    'h-5 w-5 rounded-[3px] transition-[background-color,transform] duration-150 ease-out hover:scale-125',
                     cell.status === 'past' && 'bg-[var(--c-accent)]',
                     cell.status === 'today' &&
                       'bg-slate-100 ring-2 ring-[var(--c-accent)]',

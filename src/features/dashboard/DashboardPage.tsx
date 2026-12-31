@@ -9,6 +9,10 @@ import {
 import { PageStyleSwitch } from '../../components/ui/PageStyleSwitch';
 import { TimerWidget } from '../../components/ui/TimerWidget';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
+import {
+  openStudyProfileModal,
+  useUserProfile,
+} from '../../hooks/useUserProfile';
 import { pageStyleClass, usePageStyle } from '../../hooks/usePageStyle';
 import { cn } from '../../lib/cn';
 import type { Essay, MockResult, VocabItem } from '../../types';
@@ -26,6 +30,11 @@ export function DashboardPage() {
     'ielts_weekly_focus',
     '',
   );
+  const { profile } = useUserProfile();
+  const hasProfileSummary =
+    profile.onboardingCompleted ||
+    profile.name.length > 0 ||
+    profile.studyGoal.length > 0;
 
   const learnedVocabCount = vocab.filter((item) => item.status === 'learned').length;
   const { average: recentOverall, count: recentCount } = getRecentOverallAverage(
@@ -43,16 +52,37 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-1.5">
-        <h1 className="font-serif text-[34px] font-normal tracking-[-0.02em] text-slate-900 sm:text-[40px]">
-          Dashboard
-        </h1>
-        <p className="max-w-[60ch] text-[15px] leading-relaxed text-slate-600">
-          Your quiet study sheet for mock scores, daily countdown, and weekly focus.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="font-serif text-[34px] font-normal tracking-[-0.02em] text-slate-900 sm:text-[40px]">
+            {profile.name ? `Welcome back, ${profile.name}` : 'Dashboard'}
+          </h1>
+          <p className="max-w-[60ch] text-[15px] leading-relaxed text-slate-600">
+            Your quiet study sheet for mock scores, daily countdown, and weekly focus.
+          </p>
+        </div>
+
+        {hasProfileSummary && (
+          <button
+            type="button"
+            onClick={openStudyProfileModal}
+            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[13px] text-slate-700 transition-all duration-150 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 active:scale-[0.98]"
+          >
+            <span className="font-semibold text-slate-900 tabular-nums">
+              Target {profile.targetBand.toFixed(1)}
+            </span>
+            <span className="text-slate-400">·</span>
+            <span>{profile.currentLevel}</span>
+            <span className="hidden text-slate-400 sm:inline">·</span>
+            <span className="hidden sm:inline">{profile.testType}</span>
+            <span className="text-slate-500 underline decoration-slate-300 underline-offset-4">
+              Edit
+            </span>
+          </button>
+        )}
       </div>
 
-      <Card className="overflow-hidden">
+      <Card className="animate-card-enter stagger-1 overflow-hidden">
         <div className="grid grid-cols-2 divide-y divide-slate-200/80 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
           <div className="p-5 sm:px-6">
             <span className="text-[13px] font-medium text-slate-600">
@@ -119,7 +149,7 @@ export function DashboardPage() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <div className="animate-card-enter stagger-2 grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <div className="min-w-0 space-y-6 lg:col-span-8">
           <ExamCountdownGrid />
 
@@ -164,7 +194,9 @@ export function DashboardPage() {
         </div>
       </div>
 
-      <BackupControls />
+      <div className="animate-card-enter stagger-3">
+        <BackupControls />
+      </div>
     </div>
   );
 }
