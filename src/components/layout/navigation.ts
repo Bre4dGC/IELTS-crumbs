@@ -1,6 +1,7 @@
 import {
   BookOpen,
   ClipboardCheck,
+  Headphones,
   LayoutDashboard,
   Library,
   MessageSquare,
@@ -40,6 +41,12 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/reading',
     icon: BookOpen,
     description: 'Run timed reading sessions and track mock test scores.',
+  },
+  {
+    label: 'Listening',
+    path: '/listening',
+    icon: Headphones,
+    description: 'Practice Parts 1–4 with audio scripts, replay controls, and answer checks.',
   },
   {
     label: 'Vocabulary',

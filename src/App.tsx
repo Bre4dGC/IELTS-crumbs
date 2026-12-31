@@ -2,6 +2,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { ChatPage } from './features/chat/ChatPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
+import { ListeningPage } from './features/listening/ListeningPage';
 import { MockExamPage } from './features/mock-exam/MockExamPage';
 import { ReadingPage } from './features/reading/ReadingPage';
 import { SpeakingPage } from './features/speaking/SpeakingPage';
@@ -17,6 +18,7 @@ export function App() {
           <Route path="writing" element={<WritingPage />} />
           <Route path="speaking" element={<SpeakingPage />} />
           <Route path="reading" element={<ReadingPage />} />
+          <Route path="listening" element={<ListeningPage />} />
           <Route path="vocabulary" element={<VocabPage />} />
           <Route path="mock-exam" element={<MockExamPage />} />
           <Route path="chat" element={<ChatPage />} />
